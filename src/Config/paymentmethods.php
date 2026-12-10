@@ -6,7 +6,7 @@ return [
         'title'       => 'Stripe',
         'description' => 'Stripe',
         'class'       => 'DevbigkellyBagisto\Stripe\Payment\Stripe',
-        'active'      => true,
+        'active'      => false,
         'sort'        => 7,
     ],
 ];

@@ -1,51 +1,58 @@
 # Bagisto Stripe Payment Gateway
- package provides a additional strong help for the user to use the stripe payment gateway in their Bagisto laravel ecommerce application.
+
+Stripe Checkout payment gateway package for Bagisto Laravel e-commerce applications with server-side Stripe Checkout Session & PaymentIntent verification and signed Stripe webhook fulfillment.
 
 ## Automatic Installation
-1. Use command prompt to run this package `composer require devbigkelly-bagisto/stripe`
-2. Now open `config/app.php` and register stripe provider.
-```sh
+1. Run `composer require devbigkelly-bagisto/stripe` in your Bagisto project root.
+2. (Optional for Laravel < 5.5 or disabled package discovery) Open `config/app.php` and register the Stripe provider:
+```php
 'providers' => [
-        // Stripe provider
-        DevbigkellyBagisto\Stripe\Providers\StripeServiceProvider::class,
-]
+    // Stripe provider
+    DevbigkellyBagisto\Stripe\Providers\StripeServiceProvider::class,
+],
 ```
-3. Now go to `package/Webkul/Admin/src/Resources/lang/en` copy these line at the bottom end of code.
-```sh
-  'stripe-apikey'                      => 'Api Key',
-```
-4. Now go to your bagisto admin section `admin/configuration/sales/paymentmethods` you will see the new payment gateway stripe. 
-5. Now run `php artisan config:cache`
+3. Clear and rebuild the config cache: `php artisan config:clear && php artisan config:cache`.
+4. Open your Bagisto admin panel at `admin/configuration/sales/paymentmethods`, configure **Stripe** (Secret API Key, Webhook Secret, Status), and save.
 
 ## Manual Installation
-1. Download the zip folder from the github repository.
-2. Unzip the folder and go to your bagisto application path `package` and create a folder name `Wontonee/Stripe/` upload `src` folder inside this path.
-3. Now open `config/app.php` and register stripe provider.
-```sh
+1. Download the repository archive and extract the `src` folder into `packages/DevbigkellyBagisto/Stripe/src` inside your Bagisto installation.
+2. Register the provider in `config/app.php`:
+```php
 'providers' => [
-        // Stripe provider
-        DevbigkellyBagisto\Stripe\Providers\StripeServiceProvider::class,
-]
+    // Stripe provider
+    DevbigkellyBagisto\Stripe\Providers\StripeServiceProvider::class,
+],
 ```
-4. Now open composer.json and go to `autoload psr-4`.
-```sh
+3. Add PSR-4 autoloading in `composer.json`:
+```json
 "autoload": {
-        "psr-4": {
+    "psr-4": {
         "DevbigkellyBagisto\\Stripe\\": "packages/DevbigkellyBagisto/Stripe/src"
-        }
     }
+}
 ```
-5. Now go to `package/Webkul/Admin/src/Resources/lang/en` copy these line at the bottom end of code.
-```sh
-  'stripe-apikey'                      => 'Api Key',
-```
-6. Now open the command prompt and run `composer dump-autoload`.
-7. Now run `php artisan config:cache`
-9. Now go to your bagisto admin section `admin/configuration/sales/paymentmethods` you will see the new payment gateway stripe. 
+4. Run `composer dump-autoload`.
+5. Run `php artisan config:clear && php artisan config:cache`.
+6. Open your Bagisto admin panel at `admin/configuration/sales/paymentmethods`, configure **Stripe**, and save.
 
+## Webhook Configuration (Recommended)
+1. In your Stripe Dashboard, go to **Developers -> Webhooks** and add an endpoint pointing to:
+   `https://your-domain.com/stripe-webhook`
+2. Subscribe the endpoint to the following events:
+   - `checkout.session.completed`
+   - `checkout.session.async_payment_succeeded`
+   - `checkout.session.expired` (optional, logged)
+   - `checkout.session.async_payment_failed` (optional, logged)
+   - `charge.refunded` (optional, logged)
+3. Copy the signing secret (`whsec_...`) and paste it into **Stripe Webhook Secret** under `admin/configuration/sales/paymentmethods` -> **Stripe**.
+
+## Running Tests
+```bash
+composer install
+composer test
+```
 
 ## Troubleshooting
-
-1. if anybody facing after placing a order you are not redirecting to payment gateway and getting a route error then simply go to `bootstrap/cache` and delete all the cache files.
+1. If you encounter a route error after placing an order, clear route/config caches via `php artisan optimize:clear` (or remove cached files under `bootstrap/cache`).
 
 For any help email us <africanbenchmarktech@gmail.com>
